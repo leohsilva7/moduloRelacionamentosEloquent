@@ -79,7 +79,6 @@ Route::get('/has-one-through', function () {
         ->with(['publisher', 'publisherTest'])
         ->find(1);
     dump($user);
-
     echo '<p>Editora tem 1 Usuário Através de Livros</p>';
     $publisher = Publisher::query()
         ->with(['book.user'])
@@ -92,25 +91,70 @@ Route::get('many-to-many', function () {
     $post = Post::query()
         ->find(1);
 
-    $post->categories()->attach([4]);
-    $post->categories()->detach([4]);
-    $post->categories()->sync();
+    //    $post->categories()->attach([4]); // Adicionar
+    //    $post->categories()->detach([4]); // Remover
+    $post->categories()->sync([1, 2, 3]); // Atualizar
+    //    $post->categories()->syncWithoutDetaching([2]); // Atualizar sem remover
+    //    $post->categories()->toggle() // Faz a inversão, assim como o toggle de um botão
 
-    /*echo '<p>Mostrando as Várias Categorias de um Post</p>';
+    echo '<p>Mostrando as Várias Categorias de um Post</p>';
     $posts = Post::query()
         ->with('categories')
         ->get();
     foreach ($posts as $post) {
         echo "# {$post->id} {$post->title}";
         foreach ($post->categories as $category) {
-            echo " Categoria: #{$category->id} {$category->title}";
+            dump($category->pivot);
+            echo "<pre>Categoria: #{$category->id} {$category->title}</pre>";
         }
     }
-    dump($posts);*/
+    dump($posts);
 
     /*echo '<p>Mostrando os Vários Posts de uma Categoria</p>';
     $category = Category::query()
         ->with('posts')
         ->find(1);
     dump($category);*/
+
+});
+
+// Aula 05.7
+Route::get('morph-to', function () {
+    echo 'Relação de Post com Comentário.';
+    $post = Post::query()
+        ->with('comments')
+        ->find(1);
+    /*$post->comments()->create([
+        'content' => 'Teste Comentário de Post',
+    ]);*/
+    $post->refresh();
+    dump($post);
+
+    echo "<p>#{$post->id} {$post->title}</p>";
+    foreach ($post->comments as $comment) {
+        echo "<pre>Comentário: #{$comment->id} {$comment->content}</pre>";
+    }
+
+    /*echo 'Relação de Usuário com Comentário.';
+    $user = User::query()
+        ->with('comments')
+        ->find(1);*/
+    /*$user->comments()->create([
+        'content' => 'Comentário para Usuário.',
+    ]);*/
+    /*$user->refresh();
+    dump($user);
+
+    echo "#{$user->id} {$user->name}";
+    foreach ($user->comments as $userComment) {
+        $newComment = $comment;
+        dump($newComment);
+        echo "<pre>Comentário: #{$userComment->id} {$userComment->content}</pre>";
+    }*/
+
+    $user = User::query()
+        ->with('comment')
+        ->find(1);
+    dump($user);
+    echo "O Usuário: #{$user->id} Nome: {$user->name} tem o Comentário: {$user->comment->content}";
 });
